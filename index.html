@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT K.I.D.N.A.P — Orbital Debris Mitigation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =========================================================
+       VIEW 1: MAIN SCREEN (Hero Poster + Scrollable Docs)
+       ========================================================= -->
+  <div id="mainScreen" class="main-screen">
+    <!-- Top 100vh above-the-fold: 80% poster + blur fade, 20% action bar -->
+    <section class="hero-fold">
+      <div class="hero-poster-wrap">
+        <img
+          src="assets/poster.jpg"
+          alt="Earth orbital horizon"
+          class="hero-poster-img"
+        />
+        <!-- Recreates the Figma 0->100 bottom layer blur + fade to #000 -->
+        <div class="hero-poster-blur" aria-hidden="true"></div>
+        <div class="hero-poster-fade" aria-hidden="true"></div>
+
+        <div class="hero-overlay">
+          <div class="hero-title-block">
+            <h1 class="hero-title">PROJECT K.I.D.N.A.P</h1>
+            <div class="hero-rule"></div>
+            <p class="hero-subtitle">
+              Kinetic In-orbit Debris Neutralization Autonomous Pods
+            </p>
+          </div>
+
+          <div class="hero-spacer" aria-hidden="true"></div>
+
+          <p class="hero-tagline">
+            An autonomous effort to reclaim clean space
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Bottom 20% minimal action bar -->
+      <div class="hero-actions-bar">
+        <div class="hero-buttons">
+          <button type="button" id="enterProcessBtn" class="btn-minimal btn-primary">
+            <span class="btn-fill" id="enterBtnFill" aria-hidden="true"></span>
+            <span class="btn-content">
+              <span id="enterBtnLabel">Experience the Process</span>
+              <span class="btn-meta" id="enterBtnMeta">0%</span>
+            </span>
+          </button>
+
+          <a
+            href="https://github.com/Abhinav08bhatt"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-minimal"
+          >
+            <span class="btn-content">View the Code on GitHub</span>
+          </a>
+        </div>
+
+        <a href="#docs-overview" class="docs-scroll-hint">
+          Scroll down for mission documentation ↓
+        </a>
+      </div>
+    </section>
+
+    <!-- Scrollable Documentation Content -->
+    <main id="docs-overview" class="docs-container">
+      <section class="doc-section">
+        <div class="doc-header">
+          <span class="doc-index">01 / PROBLEM STATEMENT</span>
+          <h2 class="doc-title">Low Earth Orbit Congestion</h2>
+        </div>
+        <p class="doc-body">
+          Hundreds of thousands of untracked metallic fragments, spent upper
+          stages, and shed thermal foils circle Earth at roughly 7.8 km/s in
+          Low Earth Orbit (400 km). Even a sub-meter fragment carries enough
+          kinetic energy to cripple an active satellite and trigger a cascading
+          Kessler debris field.
+        </p>
+        <div class="doc-stats">
+          <div class="stat-card">
+            <span class="stat-label">ORBITAL ALTITUDE</span>
+            <span class="stat-value">408 km</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">RELATIVE VELOCITY</span>
+            <span class="stat-value">7.67 km/s</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">TARGET PROFILE</span>
+            <span class="stat-value">0.30 m+</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-header">
+          <span class="doc-index">02 / SYSTEM ARCHITECTURE</span>
+          <h2 class="doc-title">Multi-Pod Octagonal Carrier &amp; Capture Pods</h2>
+        </div>
+        <p class="doc-body">
+          PROJECT K.I.D.N.A.P uses a central octagonal carrier bus equipped
+          with radial docking cradles housing autonomous recovery pods. Rather
+          than deploying nets or harpoons that risk shattering brittle targets,
+          each pod uses a compliant radial soft-iris aperture to absorb spin
+          and enclose debris with zero secondary fragmentation.
+        </p>
+        <div class="doc-grid">
+          <article class="doc-card">
+            <span class="card-tag">01 / GUIDANCE</span>
+            <h3>Vision + LiDAR Intercept</h3>
+            <p>
+              Closed-loop cold-gas RCS thrusters match the target fragment's
+              tumble axis prior to final shroud closure.
+            </p>
+          </article>
+          <article class="doc-card">
+            <span class="card-tag">02 / CONTAINMENT</span>
+            <h3>Radial Soft-Iris Capture</h3>
+            <p>
+              Flexible bristle-iris mechanism folds inward around irregular
+              debris geometries without kinetic impact shock.
+            </p>
+          </article>
+          <article class="doc-card">
+            <span class="card-tag">03 / RECOVERY</span>
+            <h3>Swarm &amp; Mothership Return</h3>
+            <p>
+              Pods execute rendezvous burns back to open docking bays—or fan
+              out simultaneously to sweep high-density debris clusters.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="doc-header">
+          <span class="doc-index">03 / INTERACTIVE SEQUENCE</span>
+          <h2 class="doc-title">Mission Timeline</h2>
+        </div>
+        <p class="doc-body">
+          The interactive visualization streams a 104-second Blender-rendered
+          orbital sequence scrubbed directly by your scroll position—covering
+          target acquisition, single-pod deployment, soft-iris capture,
+          re-docking, and simultaneous swarm clearance.
+        </p>
+        <div class="timeline-list">
+          <div class="timeline-row"><span class="tl-id">01</span><span class="tl-name">Orbital Horizon</span><span class="tl-desc">LEO environment &amp; corridor survey</span></div>
+          <div class="timeline-row"><span class="tl-id">02</span><span class="tl-name">Target Acquired</span><span class="tl-desc">Optical lock on 0.30 m tumbling fragment</span></div>
+          <div class="timeline-row"><span class="tl-id">03</span><span class="tl-name">Capsule Deployment</span><span class="tl-desc">Ground clearance &amp; radial bay release</span></div>
+          <div class="timeline-row"><span class="tl-id">04</span><span class="tl-name">Intercept Approach</span><span class="tl-desc">RCS spin-axis alignment</span></div>
+          <div class="timeline-row"><span class="tl-id">05</span><span class="tl-name">Soft-Iris Capture</span><span class="tl-desc">Zero-fragmentation containment</span></div>
+          <div class="timeline-row"><span class="tl-id">06</span><span class="tl-name">Debris Secured</span><span class="tl-desc">Main thruster return burn</span></div>
+          <div class="timeline-row"><span class="tl-id">07</span><span class="tl-name">Docking Confirmed</span><span class="tl-desc">Autonomous cradle latching</span></div>
+          <div class="timeline-row"><span class="tl-id">08</span><span class="tl-name">High-Density Cluster</span><span class="tl-desc">Multi-fragment field mapping</span></div>
+          <div class="timeline-row"><span class="tl-id">09</span><span class="tl-name">Swarm Deployment</span><span class="tl-desc">Parallel multi-pod orbital sweep</span></div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <p>PROJECT K.I.D.N.A.P · Rendered in Blender · Web Scroll Engine</p>
+        <div class="doc-footer-links">
+          <button type="button" id="footerEnterBtn" class="link-btn">Launch Process View →</button>
+          <a href="https://github.com/Abhinav08bhatt" target="_blank" rel="noopener noreferrer">GitHub / Abhinav08bhatt</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: VIDEO SCROLL SCREEN (Figma 21:9 Cinema Layout)
+       ========================================================= -->
+  <div id="videoScreen" class="video-screen" hidden>
+    <!-- Scroll height track -->
+    <div id="scrollTrack" class="scroll-track"></div>
+
+    <!-- Fixed 3-row cinema viewport: Header / 21:9 Video / Footer -->
+    <div class="cinema-viewport">
+      <!-- Top Header -->
+      <header class="cinema-header">
+        <div class="header-left">
+          <span id="phaseLabel" class="phase-name">Standby</span>
+        </div>
+
+        <div class="header-center">
+          <button type="button" id="backToDocsBtn" class="back-btn" title="Back to overview (Esc)">
+            ← Overview
+          </button>
+        </div>
+
+        <div class="header-right">
+          <span id="streamStatus" class="stream-status" hidden>Buffering…</span>
+          <span id="timeReadout" class="time-readout">T + 00.00.0</span>
+        </div>
+      </header>
+
+      <!-- Middle 21:9 Video (Uncropped, 1:1 native sharpness) -->
+      <div class="cinema-stage">
+        <video
+          id="bgVideo"
+          class="cinema-video"
+          poster="assets/poster.jpg"
+          muted
+          playsinline
+          preload="none"
+          disablepictureinpicture
+        ></video>
+      </div>
+
+      <!-- Bottom Footer -->
+      <footer class="cinema-footer">
+        <div id="beatContent" class="footer-content">
+          <div class="footer-top-row">
+            <h2 id="beatTitle" class="beat-title">Standby</h2>
+            <span id="beatTag" class="beat-tag">00 / Mission Initialization</span>
+          </div>
+          <p id="beatDesc" class="beat-desc">
+            Scroll down to scrub through the autonomous orbital debris capture sequence.
+          </p>
+        </div>
+
+        <div class="footer-utility-row">
+          <span id="scrollHint" class="scroll-hint-inline">Scroll to scrub sequence ↓</span>
+          <button type="button" id="replayBtn" class="replay-btn" hidden>↑ Return to Start</button>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
