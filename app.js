@@ -1,5 +1,5 @@
 /* ============================================================================
-   PROJECT K.I.D.N.A.P — Dual-View App + Mobile/Desktop Preloader + Scrub Engine
+   PROJECT K.I.D.N.A.P — Dual-View App + Fullscreen + Mobile/Desktop Scrub Engine
    ============================================================================ */
 const CONFIG = {
   desktopVideoUrl: "assets/bg_scrub.mp4",
@@ -146,6 +146,35 @@ const MISSION_BEATS = [
   scrollTrack.style.height = `${CONFIG.scrollHeightVh}vh`;
 
   // =========================================================
+  // 0. Fullscreen Helpers (Desktop + Android + iPad)
+  // =========================================================
+  function enterFullscreen() {
+    const el = document.documentElement;
+    try {
+      if (el.requestFullscreen) {
+        el.requestFullscreen({ navigationUI: "hide" }).catch(() => {
+          el.requestFullscreen().catch(() => {});
+        });
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  function exitFullscreen() {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (
+        document.webkitFullscreenElement &&
+        document.webkitExitFullscreen
+      ) {
+        document.webkitExitFullscreen();
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================
   // 1. Background Blob Preloader (buttons locked until 100%)
   // =========================================================
   let fetchController = null;
@@ -217,7 +246,6 @@ const MISSION_BEATS = [
       attachVideoSource(blobUrl);
     } catch (err) {
       if (err.name !== "AbortError") {
-        // Fallback: unlock button so user isn't stuck if Blob fetch fails
         enterBtnMeta.textContent = "STREAM";
         setButtonsLocked(false);
       }
@@ -396,9 +424,13 @@ const MISSION_BEATS = [
   // =========================================================
   // 3. View Switching (Main Screen <-> Video Scroll Screen)
   // =========================================================
-  function enterVideoScreen(pushHash = true) {
+  function enterVideoScreen(pushHash = true, useFullscreen = true) {
     if (isProcessActive) return;
     isProcessActive = true;
+
+    if (useFullscreen) {
+      enterFullscreen();
+    }
 
     if (blobUrl) {
       attachVideoSource(blobUrl);
@@ -445,6 +477,8 @@ const MISSION_BEATS = [
       rafId = null;
     }
 
+    exitFullscreen();
+
     videoScreen.hidden = true;
     mainScreen.hidden = false;
     window.scrollTo(0, 0);
@@ -461,11 +495,11 @@ const MISSION_BEATS = [
 
   enterProcessBtn.addEventListener("click", () => {
     if (enterProcessBtn.disabled) return;
-    enterVideoScreen(true);
+    enterVideoScreen(true, true);
   });
   footerEnterBtn.addEventListener("click", () => {
     if (footerEnterBtn.disabled) return;
-    enterVideoScreen(true);
+    enterVideoScreen(true, true);
   });
   backToDocsBtn.addEventListener("click", () => exitVideoScreen(true));
 
@@ -484,7 +518,7 @@ const MISSION_BEATS = [
 
   window.addEventListener("popstate", () => {
     if (window.location.hash === "#process") {
-      enterVideoScreen(false);
+      enterVideoScreen(false, false);
     } else {
       exitVideoScreen(false);
     }
@@ -494,6 +528,6 @@ const MISSION_BEATS = [
   window.addEventListener("resize", updateTargetFromScroll, { passive: true });
 
   if (window.location.hash === "#process") {
-    enterVideoScreen(false);
+    enterVideoScreen(false, false);
   }
 })();
