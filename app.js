@@ -1,12 +1,15 @@
 /* ============================================================================
-   PROJECT K.I.D.N.A.P — Dual-View App + Background Video Preloader + Scrub Engine
+   PROJECT K.I.D.N.A.P — Dual-View App + Mobile/Desktop Preloader + Scrub Engine
    ============================================================================ */
 const CONFIG = {
-  videoUrl: "assets/bg_scrub.mp4",
+  desktopVideoUrl: "assets/bg_scrub.mp4",
+  mobileVideoUrl: "assets/bg_scrub_mobile.mp4",
+  mobileBreakpointPx: 820,
   scrollHeightVh: 1100,
   damping: 7.5,
   startTimeOffsetSec: 3.5,
-  seekEpsilonSec: 1 / 48,
+  desktopSeekEpsilonSec: 1 / 48,
+  mobileSeekEpsilonSec: 1 / 24, // Matches 24fps source without overloading mobile decoders
 };
 
 const MISSION_BEATS = [
@@ -101,6 +104,21 @@ const MISSION_BEATS = [
 ];
 
 (() => {
+  const isMobile =
+    window.matchMedia("(pointer: coarse)").matches ||
+    window.innerWidth <= CONFIG.mobileBreakpointPx ||
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+
+  const ACTIVE_VIDEO_URL = isMobile
+    ? CONFIG.mobileVideoUrl
+    : CONFIG.desktopVideoUrl;
+
+  const SEEK_EPSILON = isMobile
+    ? CONFIG.mobileSeekEpsilonSec
+    : CONFIG.desktopSeekEpsilonSec;
+
   // Views
   const mainScreen = document.getElementById("mainScreen");
   const videoScreen = document.getElementById("videoScreen");
@@ -134,6 +152,7 @@ const MISSION_BEATS = [
   let blobUrl = null;
   let videoAttached = false;
   let videoReady = false;
+  let videoUnlocked = false;
   let duration = 0;
 
   async function startBackgroundPreload() {
@@ -141,7 +160,7 @@ const MISSION_BEATS = [
     fetchController = new AbortController();
 
     try {
-      const response = await fetch(CONFIG.videoUrl, {
+      const response = await fetch(ACTIVE_VIDEO_URL, {
         signal: fetchController.signal,
       });
       if (!response.ok || !response.body) {
@@ -177,11 +196,9 @@ const MISSION_BEATS = [
       enterBtnMeta.textContent = "READY";
       enterBtnMeta.classList.add("is-ready");
 
-      // Pre-attach to <video> silently so first frame decodes before user even clicks
       attachVideoSource(blobUrl);
     } catch (err) {
       if (err.name !== "AbortError") {
-        // Fallback: direct Range streaming remains available on button click
         enterBtnMeta.textContent = "STREAM";
       }
     }
@@ -195,7 +212,24 @@ const MISSION_BEATS = [
     bgVideo.load();
   }
 
-  // Start background video download only after hero poster & fonts finish initial load
+  // Wakes up mobile hardware video decoders on the user's button tap
+  function unlockMobileVideo() {
+    if (!isMobile || videoUnlocked) return;
+    try {
+      const p = bgVideo.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          bgVideo.pause();
+          videoUnlocked = true;
+          if (videoReady && duration && isProcessActive) {
+            lastSeekTarget = -1;
+            requestVideoSeek(progressToVideoTime(smoothProgress));
+          }
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   window.addEventListener("load", () => {
     setTimeout(startBackgroundPreload, 250);
   });
@@ -224,7 +258,6 @@ const MISSION_BEATS = [
     return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   }
 
-  // Format like Figma: "T + 00.29.8"
   function formatFigmaTime(sec) {
     const safe = Math.max(0, sec);
     const mins = Math.floor(safe / 60);
@@ -249,7 +282,7 @@ const MISSION_BEATS = [
       return;
     }
 
-    if (lastSeekTarget >= 0 && Math.abs(clamped - lastSeekTarget) < CONFIG.seekEpsilonSec) {
+    if (lastSeekTarget >= 0 && Math.abs(clamped - lastSeekTarget) < SEEK_EPSILON) {
       return;
     }
 
@@ -262,7 +295,7 @@ const MISSION_BEATS = [
     if (pendingSeekTime !== null) {
       const next = pendingSeekTime;
       pendingSeekTime = null;
-      if (Math.abs(next - bgVideo.currentTime) >= CONFIG.seekEpsilonSec) {
+      if (Math.abs(next - bgVideo.currentTime) >= SEEK_EPSILON) {
         lastSeekTarget = next;
         bgVideo.currentTime = next;
       }
@@ -274,6 +307,7 @@ const MISSION_BEATS = [
     videoReady = true;
     duration = bgVideo.duration || 0;
     streamStatus.hidden = true;
+    if (!bgVideo.paused) bgVideo.pause();
     lastSeekTarget = -1;
     if (isProcessActive) {
       requestVideoSeek(progressToVideoTime(smoothProgress));
@@ -304,7 +338,6 @@ const MISSION_BEATS = [
       beatDesc.textContent = b.desc;
     }
 
-    // Show scroll hint near start, replay button near end
     scrollHint.hidden = p > 0.04;
     replayBtn.hidden = p < 0.94;
   }
@@ -348,7 +381,6 @@ const MISSION_BEATS = [
     if (isProcessActive) return;
     isProcessActive = true;
 
-    // If background Blob finished, use it; otherwise cancel Blob fetch and stream directly via Range
     if (blobUrl) {
       attachVideoSource(blobUrl);
     } else {
@@ -357,8 +389,10 @@ const MISSION_BEATS = [
         fetchController = null;
       }
       streamStatus.hidden = false;
-      attachVideoSource(CONFIG.videoUrl);
+      attachVideoSource(ACTIVE_VIDEO_URL);
     }
+
+    unlockMobileVideo();
 
     mainScreen.hidden = true;
     videoScreen.hidden = false;
@@ -400,7 +434,6 @@ const MISSION_BEATS = [
       history.pushState({ view: "main" }, "", window.location.pathname);
     }
 
-    // Resume background preload if user backed out before streaming finished
     if (!blobUrl && !videoReady) {
       videoAttached = false;
       startBackgroundPreload();
@@ -435,7 +468,6 @@ const MISSION_BEATS = [
   window.addEventListener("scroll", updateTargetFromScroll, { passive: true });
   window.addEventListener("resize", updateTargetFromScroll, { passive: true });
 
-  // Support opening directly on #process
   if (window.location.hash === "#process") {
     enterVideoScreen(false);
   }
