@@ -9,7 +9,7 @@ const CONFIG = {
   damping: 7.5,
   startTimeOffsetSec: 3.5,
   desktopSeekEpsilonSec: 1 / 48,
-  mobileSeekEpsilonSec: 1 / 24, // Matches 24fps source without overloading mobile decoders
+  mobileSeekEpsilonSec: 1 / 24,
 };
 
 const MISSION_BEATS = [
@@ -146,7 +146,7 @@ const MISSION_BEATS = [
   scrollTrack.style.height = `${CONFIG.scrollHeightVh}vh`;
 
   // =========================================================
-  // 1. Background Blob Preloader (runs quietly on main_screen)
+  // 1. Background Blob Preloader (buttons locked until 100%)
   // =========================================================
   let fetchController = null;
   let blobUrl = null;
@@ -154,6 +154,20 @@ const MISSION_BEATS = [
   let videoReady = false;
   let videoUnlocked = false;
   let duration = 0;
+
+  function setButtonsLocked(locked, pctText = "0%") {
+    enterProcessBtn.disabled = locked;
+    footerEnterBtn.disabled = locked;
+    if (locked) {
+      enterProcessBtn.title = `Loading orbital sequence (${pctText})`;
+      footerEnterBtn.textContent = `Loading Process View (${pctText})`;
+    } else {
+      enterProcessBtn.removeAttribute("title");
+      footerEnterBtn.textContent = "Launch Process View →";
+    }
+  }
+
+  setButtonsLocked(true, "0%");
 
   async function startBackgroundPreload() {
     if (blobUrl || videoAttached) return;
@@ -182,11 +196,14 @@ const MISSION_BEATS = [
           const ratio = Math.min(1, received / contentLength);
           const pct = Math.round(ratio * 100);
           enterBtnFill.style.transform = `scaleX(${ratio.toFixed(3)})`;
-          enterBtnMeta.textContent = pct >= 100 ? "READY" : `${pct}%`;
-          if (pct >= 100) enterBtnMeta.classList.add("is-ready");
+          if (pct < 100) {
+            enterBtnMeta.textContent = `${pct}%`;
+            setButtonsLocked(true, `${pct}%`);
+          }
         } else {
           const mb = (received / (1024 * 1024)).toFixed(1);
           enterBtnMeta.textContent = `${mb} MB`;
+          setButtonsLocked(true, `${mb} MB`);
         }
       }
 
@@ -195,11 +212,14 @@ const MISSION_BEATS = [
       enterBtnFill.style.transform = "scaleX(1)";
       enterBtnMeta.textContent = "READY";
       enterBtnMeta.classList.add("is-ready");
+      setButtonsLocked(false);
 
       attachVideoSource(blobUrl);
     } catch (err) {
       if (err.name !== "AbortError") {
+        // Fallback: unlock button so user isn't stuck if Blob fetch fails
         enterBtnMeta.textContent = "STREAM";
+        setButtonsLocked(false);
       }
     }
   }
@@ -212,7 +232,6 @@ const MISSION_BEATS = [
     bgVideo.load();
   }
 
-  // Wakes up mobile hardware video decoders on the user's button tap
   function unlockMobileVideo() {
     if (!isMobile || videoUnlocked) return;
     try {
@@ -440,8 +459,14 @@ const MISSION_BEATS = [
     }
   }
 
-  enterProcessBtn.addEventListener("click", () => enterVideoScreen(true));
-  footerEnterBtn.addEventListener("click", () => enterVideoScreen(true));
+  enterProcessBtn.addEventListener("click", () => {
+    if (enterProcessBtn.disabled) return;
+    enterVideoScreen(true);
+  });
+  footerEnterBtn.addEventListener("click", () => {
+    if (footerEnterBtn.disabled) return;
+    enterVideoScreen(true);
+  });
   backToDocsBtn.addEventListener("click", () => exitVideoScreen(true));
 
   replayBtn.addEventListener("click", () => {

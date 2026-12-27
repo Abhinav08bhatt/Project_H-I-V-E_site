@@ -131,19 +131,6 @@ body {
   pointer-events: none;
 }
 
-/* Centered vertical hierarchy: Title closer to tagline on the horizon blur */
-/* .hero-overlay {
-  position: relative;
-  z-index: 2;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: clamp(38px, 7.5vh, 72px);
-  padding: 24px 24px clamp(52px, 11vh, 108px);
-  text-align: center;
-} */
 .hero-overlay {
   position: relative;
   z-index: 2;
@@ -243,10 +230,10 @@ body {
   letter-spacing: 0.06em;
   text-decoration: none;
   cursor: pointer;
-  transition: border-color 0.22s ease, background 0.22s ease, transform 0.2s ease;
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
-.btn-minimal:hover {
+.btn-minimal:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.65);
   background: rgba(255, 255, 255, 0.08);
   transform: translateY(-1px);
@@ -256,8 +243,14 @@ body {
   border-color: rgba(104, 176, 255, 0.52);
 }
 
-.btn-minimal.btn-primary:hover {
+.btn-minimal.btn-primary:hover:not(:disabled) {
   border-color: var(--accent);
+}
+
+.btn-minimal:disabled {
+  cursor: wait;
+  border-color: rgba(255, 255, 255, 0.16);
+  opacity: 0.82;
 }
 
 .btn-fill {
@@ -298,7 +291,6 @@ body {
   opacity: 1;
   box-shadow: 0 0 8px rgba(126, 226, 184, 0.55);
 }
-
 
 .docs-scroll-hint {
   font-family: var(--font-sans);
@@ -480,13 +472,19 @@ body {
   cursor: pointer;
 }
 
-.doc-footer-links a:hover,
-.link-btn:hover {
+.doc-footer-links a:hover:not(:disabled),
+.link-btn:hover:not(:disabled) {
   text-decoration: underline;
 }
 
+.link-btn:disabled {
+  cursor: wait;
+  color: var(--fg-dim);
+  opacity: 0.7;
+}
+
 /* =========================================================
-   VIEW 2: VIDEO SCROLL SCREEN (Locked-Ratio 21:9 Cinema Frame)
+   VIEW 2: VIDEO SCROLL SCREEN (Desktop 10/10 Cinema Frame)
    ========================================================= */
 .video-screen {
   position: relative;
@@ -564,7 +562,6 @@ body {
   letter-spacing: 0.05em;
 }
 
-/* Smaller, sleeker T+ readout */
 .time-readout {
   font-family: var(--font-pixel);
   font-size: clamp(0.85rem, 1.1vw, 1.05rem);
@@ -634,7 +631,7 @@ body {
 .beat-desc {
   margin: 0;
   max-width: 90ch;
-  min-height: 3.1em; /* Locks footer height across 1-line and 2-line beats */
+  min-height: 3.1em;
   font-family: var(--font-sans);
   font-weight: 400;
   font-size: clamp(0.88rem, 1.02vw, 0.98rem);
@@ -694,6 +691,9 @@ body {
   will-change: transform;
 }
 
+/* =========================================================
+   MOBILE DEDICATED CINEMA LAYOUT (<= 760px)
+   ========================================================= */
 @media (max-width: 760px) {
   .timeline-row {
     grid-template-columns: 36px 1fr;
@@ -701,11 +701,94 @@ body {
   .tl-desc {
     grid-column: 1 / -1;
   }
+
+  /* Groups telemetry + 21:9 video + caption cleanly in center */
+  .cinema-viewport {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 58px 0 40px;
+  }
+
+  /* Phase (left) & Time (right) hugged directly above the video */
+  .cinema-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 18px 10px;
+  }
+
+  /* ← OVERVIEW pinned cleanly in its own top row */
+  .header-center {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+
+  .back-btn {
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 6px 12px;
+  }
+
+  .phase-name {
+    font-size: 1.15rem;
+  }
+
+  .time-readout {
+    font-size: 0.9rem;
+  }
+
+  /* Locks 21:9 height even before video loads */
+  .cinema-stage {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .cinema-video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1920 / 816;
+  }
+
+  /* Caption hugged cleanly below the video */
+  .cinema-footer {
+    position: static;
+    padding: 16px 18px 0;
+  }
+
   .footer-top-row {
     flex-direction: column;
     gap: 4px;
+    margin-bottom: 10px;
   }
+
+  .beat-title {
+    white-space: normal;
+    font-size: 1.35rem;
+  }
+
   .beat-desc {
-    min-height: 4.5em;
+    min-height: 6em; /* Locks height up to 4 lines on mobile */
+    font-size: 0.92rem;
+  }
+
+  .footer-utility-row {
+    position: fixed;
+    left: 18px;
+    right: 18px;
+    bottom: 12px;
+    justify-content: center;
+    margin-top: 0;
+  }
+
+  .progress-track {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
 }
