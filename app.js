@@ -1,11 +1,12 @@
 /* ============================================================================
-   PROJECT K.I.D.N.A.P — Dual-View App + Fullscreen + Mobile/Desktop Scrub Engine
+   PROJECT K.I.D.N.A.P: report view, sequence viewer and scroll-scrub engine
    ============================================================================ */
 const CONFIG = {
   desktopVideoUrl: "assets/bg_scrub.mp4",
   mobileVideoUrl: "assets/bg_scrub_mobile.mp4",
   mobileBreakpointPx: 820,
   scrollHeightVh: 1100,
+  fps: 24,
   damping: 7.5,
   startTimeOffsetSec: 3.5,
   desktopSeekEpsilonSec: 1 / 48,
@@ -19,7 +20,7 @@ const MISSION_BEATS = [
     phase: "Standby",
     title: "Orbital Standby",
     tag: "00 / Mission Initialization",
-    desc: "Scroll down to drive the 104-second autonomous debris mitigation sequence in real time.",
+    desc: "Scroll to move through the capture sequence. Scroll back to reverse it.",
   },
   {
     start: 0.072,
@@ -119,29 +120,17 @@ const MISSION_BEATS = [
     ? CONFIG.mobileSeekEpsilonSec
     : CONFIG.desktopSeekEpsilonSec;
 
-  // Views
-  const mainScreen = document.getElementById("mainScreen");
-  const videoScreen = document.getElementById("videoScreen");
-  const enterProcessBtn = document.getElementById("enterProcessBtn");
-  const footerEnterBtn = document.getElementById("footerEnterBtn");
-  const backToDocsBtn = document.getElementById("backToDocsBtn");
-
-  // Preload UI on Main Screen
-  const enterBtnFill = document.getElementById("enterBtnFill");
-  const enterBtnMeta = document.getElementById("enterBtnMeta");
-
-  // Video Screen UI
-  const scrollTrack = document.getElementById("scrollTrack");
-  const bgVideo = document.getElementById("bgVideo");
-  const phaseLabel = document.getElementById("phaseLabel");
-  const timeReadout = document.getElementById("timeReadout");
-  const streamStatus = document.getElementById("streamStatus");
-  const beatTitle = document.getElementById("beatTitle");
-  const beatTag = document.getElementById("beatTag");
-  const beatDesc = document.getElementById("beatDesc");
-  const progressFill = document.getElementById("progressFill");
-  const scrollHint = document.getElementById("scrollHint");
-  const replayBtn = document.getElementById("replayBtn");
+  const $ = (id) => document.getElementById(id);
+  const mainScreen = $("mainScreen");
+  const videoScreen = $("videoScreen");
+  const viewer = $("viewer");
+  const enterProcessBtn = $("enterProcessBtn");
+  const enterBtnFill = $("enterBtnFill");
+  const enterBtnMeta = $("enterBtnMeta");
+  const scrollTrack = $("scrollTrack");
+  const bgVideo = $("bgVideo");
+  const streamStatus = $("streamStatus");
+  const sidewaysBtn = $("sidewaysBtn");
 
   scrollTrack.style.height = `${CONFIG.scrollHeightVh}vh`;
 
@@ -184,19 +173,10 @@ const MISSION_BEATS = [
   let videoUnlocked = false;
   let duration = 0;
 
-  function setButtonsLocked(locked, pctText = "0%") {
+  function setButtonsLocked(locked) {
     enterProcessBtn.disabled = locked;
-    footerEnterBtn.disabled = locked;
-    if (locked) {
-      enterProcessBtn.title = `Loading orbital sequence (${pctText})`;
-      footerEnterBtn.textContent = `Loading Process View (${pctText})`;
-    } else {
-      enterProcessBtn.removeAttribute("title");
-      footerEnterBtn.textContent = "Launch Process View →";
-    }
+    document.querySelectorAll("#phaseRows button").forEach((b) => (b.disabled = locked));
   }
-
-  setButtonsLocked(true, "0%");
 
   async function startBackgroundPreload() {
     if (blobUrl || videoAttached) return;
@@ -227,26 +207,25 @@ const MISSION_BEATS = [
           enterBtnFill.style.transform = `scaleX(${ratio.toFixed(3)})`;
           if (pct < 100) {
             enterBtnMeta.textContent = `${pct}%`;
-            setButtonsLocked(true, `${pct}%`);
+            setButtonsLocked(true);
           }
         } else {
           const mb = (received / (1024 * 1024)).toFixed(1);
           enterBtnMeta.textContent = `${mb} MB`;
-          setButtonsLocked(true, `${mb} MB`);
+          setButtonsLocked(true);
         }
       }
 
       const blob = new Blob(chunks, { type: "video/mp4" });
       blobUrl = URL.createObjectURL(blob);
       enterBtnFill.style.transform = "scaleX(1)";
-      enterBtnMeta.textContent = "READY";
-      enterBtnMeta.classList.add("is-ready");
+      enterBtnMeta.textContent = "Ready";
       setButtonsLocked(false);
 
       attachVideoSource(blobUrl);
     } catch (err) {
       if (err.name !== "AbortError") {
-        enterBtnMeta.textContent = "STREAM";
+        enterBtnMeta.textContent = "Will stream";
         setButtonsLocked(false);
       }
     }
@@ -305,13 +284,11 @@ const MISSION_BEATS = [
     return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   }
 
-  function formatFigmaTime(sec) {
-    const safe = Math.max(0, sec);
-    const mins = Math.floor(safe / 60);
-    const rem = safe - mins * 60;
-    const whole = Math.floor(rem);
-    const tenths = Math.floor((rem - whole) * 10);
-    return `T + ${String(mins).padStart(2, "0")}.${String(whole).padStart(2, "0")}.${tenths}`;
+  function formatTime(sec) {
+    const t = Math.max(0, Math.round(sec * 10));
+    const mm = String(Math.floor(t / 600)).padStart(2, "0");
+    const ss = String(Math.floor(t / 10) % 60).padStart(2, "0");
+    return `${mm}:${ss}.${t % 10}`;
   }
 
   function progressToVideoTime(p) {
@@ -367,26 +344,74 @@ const MISSION_BEATS = [
   bgVideo.addEventListener("loadeddata", onVideoReady);
   bgVideo.addEventListener("canplay", onVideoReady);
 
-  function renderBeatForProgress(p) {
-    let idx = MISSION_BEATS.length - 1;
-    for (let i = 0; i < MISSION_BEATS.length; i++) {
-      if (p >= MISSION_BEATS[i].start && p < MISSION_BEATS[i].end) {
-        idx = i;
-        break;
-      }
-    }
+  // Length of the scrubbed footage (used before metadata has loaded)
+  const SPAN = 103.875 - CONFIG.startTimeOffsetSec;
+  const LAST = MISSION_BEATS.length - 1;
 
+  const segmentButtons = MISSION_BEATS.map((b, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = i;
+    btn.title = b.title;
+    btn.setAttribute("aria-label", `Go to phase ${i}: ${b.title}`);
+    btn.style.flex = `${Math.min(1, b.end) - b.start} 1 0`;
+    btn.addEventListener("click", () => goToBeat(i));
+    $("segments").appendChild(btn);
+
+    const row = $("phaseRows").insertRow();
+    row.insertCell().textContent = i;
+    const open = document.createElement("button");
+    open.type = "button";
+    open.textContent = b.title;
+    open.disabled = enterProcessBtn.disabled;
+    open.addEventListener("click", () => {
+      enterVideoScreen(true, true);
+      goToBeat(i);
+    });
+    row.insertCell().appendChild(open);
+    row.insertCell().textContent = formatTime(b.start * SPAN);
+    return btn;
+  });
+
+  for (let s = 0; s < SPAN; s += 10) {
+    const tick = document.createElement("span");
+    tick.textContent = `${s} s`;
+    tick.style.left = `${(s / SPAN) * 100}%`;
+    $("scale").appendChild(tick);
+  }
+
+  function goToBeat(i) {
+    const b = MISSION_BEATS[Math.max(0, Math.min(LAST, i))];
+    const p = b.start === 0 ? 0 : b.start + 0.004;
+    window.scrollTo(0, p * getMaxScroll());
+    updateTargetFromScroll();
+  }
+
+  function beatIndex(p) {
+    const i = MISSION_BEATS.findIndex((b) => p >= b.start && p < b.end);
+    return i < 0 ? LAST : i;
+  }
+
+  function render(p) {
+    const idx = beatIndex(p);
     if (idx !== activeBeatIdx) {
       activeBeatIdx = idx;
-      const b = MISSION_BEATS[idx];
-      phaseLabel.textContent = b.phase;
-      beatTitle.textContent = b.title;
-      beatTag.textContent = b.tag;
-      beatDesc.textContent = b.desc;
+      $("beatTitle").textContent = MISSION_BEATS[idx].title;
+      $("beatDesc").textContent = MISSION_BEATS[idx].desc;
+      $("phaseReadout").textContent = `${idx} of ${LAST}`;
+      segmentButtons.forEach((btn, i) =>
+        i === idx ? btn.setAttribute("aria-current", "step") : btn.removeAttribute("aria-current")
+      );
+      $("prevBtn").disabled = idx === 0;
+      $("nextBtn").disabled = idx === LAST;
     }
 
-    scrollHint.hidden = p > 0.04;
-    replayBtn.hidden = p < 0.94;
+    const vt = duration ? progressToVideoTime(p) : CONFIG.startTimeOffsetSec + p * SPAN;
+    $("timeReadout").textContent = formatTime(vt - CONFIG.startTimeOffsetSec);
+    $("frameReadout").textContent = Math.floor(vt * CONFIG.fps);
+    $("pctReadout").textContent = `${Math.round(p * 100)}%`;
+    $("playhead").style.transform = `translateX(${(p * 100).toFixed(3)}%)`;
+    $("scrollHint").style.visibility = p > 0.04 ? "hidden" : "visible";
   }
 
   function updateTargetFromScroll() {
@@ -410,13 +435,9 @@ const MISSION_BEATS = [
     }
 
     if (videoReady && duration) {
-      const vt = progressToVideoTime(smoothProgress);
-      requestVideoSeek(vt);
-      timeReadout.textContent = formatFigmaTime(vt);
+      requestVideoSeek(progressToVideoTime(smoothProgress));
     }
-
-    progressFill.style.transform = `scaleX(${smoothProgress.toFixed(5)})`;
-    renderBeatForProgress(smoothProgress);
+    render(smoothProgress);
 
     rafId = requestAnimationFrame(tick);
   }
@@ -452,9 +473,8 @@ const MISSION_BEATS = [
     targetProgress = 0;
     smoothProgress = 0;
     activeBeatIdx = -1;
-    renderBeatForProgress(0);
-    progressFill.style.transform = "scaleX(0)";
-    timeReadout.textContent = formatFigmaTime(CONFIG.startTimeOffsetSec);
+    updateLayout();
+    render(0);
 
     if (videoReady && duration) {
       lastSeekTarget = -1;
@@ -478,6 +498,7 @@ const MISSION_BEATS = [
     }
 
     exitFullscreen();
+    setSideways(false);
 
     videoScreen.hidden = true;
     mainScreen.hidden = false;
@@ -493,22 +514,63 @@ const MISSION_BEATS = [
     }
   }
 
-  enterProcessBtn.addEventListener("click", () => {
-    if (enterProcessBtn.disabled) return;
-    enterVideoScreen(true, true);
-  });
-  footerEnterBtn.addEventListener("click", () => {
-    if (footerEnterBtn.disabled) return;
-    enterVideoScreen(true, true);
-  });
-  backToDocsBtn.addEventListener("click", () => exitVideoScreen(true));
+  // =========================================================
+  // 4. Layout: compact (landscape phone) and sideways view
+  // =========================================================
+  let sideways = false;
 
-  replayBtn.addEventListener("click", () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
-  });
+  function updateLayout() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (sideways && w > h) sideways = false; // the phone itself has rotated
+    const compact = sideways || (w > h && h <= 520);
+    viewer.classList.toggle("sideways", sideways);
+    viewer.classList.toggle("compact", compact);
+    viewer.style.setProperty("--view-w", `${sideways ? h : w}px`);
+    viewer.style.setProperty("--view-h", `${sideways ? w : h}px`);
+    sidewaysBtn.textContent = sideways ? "Upright view" : "Sideways view";
+    sidewaysBtn.setAttribute("aria-pressed", String(sideways));
+  }
+
+  function setSideways(on) {
+    sideways = on;
+    updateLayout();
+  }
+
+  sidewaysBtn.addEventListener("click", () => setSideways(!sideways));
+
+  // When turned, the reader's "swipe up" is a horizontal swipe on the screen
+  let touchX = null;
+  viewer.addEventListener("touchstart", (e) => (touchX = e.touches[0].clientX), { passive: true });
+  viewer.addEventListener("touchmove", (e) => {
+    if (!sideways || touchX === null) return;
+    const x = e.touches[0].clientX;
+    window.scrollBy(0, (x - touchX) * 4);
+    touchX = x;
+  }, { passive: true });
+
+  // =========================================================
+  // 5. Theme
+  // =========================================================
+  const themeButtons = document.querySelectorAll(".theme-btn");
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeButtons.forEach((b) => (b.textContent = theme === "dark" ? "Light mode" : "Dark mode"));
+    try { localStorage.setItem("kdn-theme", theme); } catch (_) {}
+  }
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("kdn-theme") || "light"; } catch (_) {}
+  setTheme(savedTheme);
+  themeButtons.forEach((b) =>
+    b.addEventListener("click", () =>
+      setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")
+    )
+  );
+
+  enterProcessBtn.addEventListener("click", () => enterVideoScreen(true, true));
+  $("backToDocsBtn").addEventListener("click", () => exitVideoScreen(true));
+  $("prevBtn").addEventListener("click", () => goToBeat(beatIndex(targetProgress) - 1));
+  $("nextBtn").addEventListener("click", () => goToBeat(beatIndex(targetProgress) + 1));
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && isProcessActive) {
@@ -525,7 +587,11 @@ const MISSION_BEATS = [
   });
 
   window.addEventListener("scroll", updateTargetFromScroll, { passive: true });
-  window.addEventListener("resize", updateTargetFromScroll, { passive: true });
+  // Rotating or resizing changes the page height, so keep the same moment on screen
+  window.addEventListener("resize", () => {
+    updateLayout();
+    if (isProcessActive) window.scrollTo(0, targetProgress * getMaxScroll());
+  });
 
   if (window.location.hash === "#process") {
     enterVideoScreen(false, false);
