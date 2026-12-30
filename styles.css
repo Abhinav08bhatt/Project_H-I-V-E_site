@@ -229,3 +229,6 @@ dt { font-weight: 600; margin-bottom: 4px; }
 @media (max-width: 760px) and (max-height: 740px) {
   .viewer:not(.compact) .readout .nominal { display: none; }
 }
+@media (max-width: 760px) {
+  .viewer:not(.compact) .readout .nominal { margin-top: 20px; }
+}
