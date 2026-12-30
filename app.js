@@ -13,95 +13,21 @@ const CONFIG = {
   mobileSeekEpsilonSec: 1 / 24,
 };
 
+// Phase times. start/end are fractions of the scrubbed footage:
+// (video seconds - 3.5) / 100.375
 const MISSION_BEATS = [
-  {
-    start: 0.0,
-    end: 0.072,
-    phase: "Standby",
-    title: "Orbital Standby",
-    tag: "00 / Mission Initialization",
-    desc: "Scroll to move through the capture sequence. Scroll back to reverse it.",
-  },
-  {
-    start: 0.072,
-    end: 0.138,
-    phase: "Horizon",
-    title: "Low Earth Orbit",
-    tag: "01 / Orbital Horizon",
-    desc: "Hundreds of thousands of untracked fragments circle the planet at 7.8 km/s, turning active orbital corridors into cascade risks.",
-  },
-  {
-    start: 0.138,
-    end: 0.235,
-    phase: "Detected",
-    title: "Debris Detected",
-    tag: "02 / Target Acquired",
-    desc: "Optical tracking sweeps the orbit and locks onto a tumbling 0.30 m fragment closing at 240 meters, flagging it for recovery.",
-  },
-  {
-    start: 0.235,
-    end: 0.332,
-    phase: "Release",
-    title: "Capsule Deployment",
-    tag: "03 / Mothership Clearance",
-    desc: "The central carrier verifies corridor safety, receives release authorization, and fires a single autonomous capture pod from its radial docking bay.",
-  },
-  {
-    start: 0.332,
-    end: 0.476,
-    phase: "Approach",
-    title: "Intercept Approach",
-    tag: "04 / Terminal Guidance",
-    desc: "Cold-gas RCS thrusters align the capsule nose with the target's spin axis while relative velocity bleeds down for final shroud contact.",
-  },
-  {
-    start: 0.476,
-    end: 0.584,
-    phase: "Capture",
-    title: "Soft-Iris Capture",
-    tag: "05 / Containment",
-    desc: "A flexible radial bristle aperture closes around the tumbling thermal foil without generating secondary shrapnel.",
-  },
-  {
-    start: 0.584,
-    end: 0.68,
-    phase: "Return",
-    title: "Debris Secured",
-    tag: "06 / Return Transit",
-    desc: "Containment confirmed. The pod ignites its main thruster, executing a controlled rendezvous burn back toward the mothership.",
-  },
-  {
-    start: 0.68,
-    end: 0.774,
-    phase: "Docking",
-    title: "Docking Confirmed",
-    tag: "07 / Final Approach",
-    desc: "The returning capsule glides into its open docking cradle. Latches engage and telemetry verifies internal debris stowage.",
-  },
-  {
-    start: 0.774,
-    end: 0.834,
-    phase: "Cluster",
-    title: "High-Density Cluster",
-    tag: "08 / Field Assessment",
-    desc: "Orbital breakups leave entire clouds drifting together. Next-pass sensors map every fragment for parallel collection.",
-  },
-  {
-    start: 0.834,
-    end: 0.935,
-    phase: "Swarm",
-    title: "Swarm Deployment",
-    tag: "09 / Simultaneous Ops",
-    desc: "Multiple autonomous pods detach symmetrically from the octagonal carrier, fanning out to sweep the debris field in one orbital pass.",
-  },
-  {
-    start: 0.935,
-    end: 1.01,
-    phase: "Complete",
-    title: "Sequence Complete",
-    tag: "10 / Mission Debrief",
-    desc: "End of orbital sequence. Scroll back up at any speed to reverse through the maneuver frame by frame.",
-  },
+  { start: 0.0, end: 0.105, phase: "Orbit", title: "Low Earth orbit", desc: "About 400 km up, loose pieces of old hardware drift past. Each circles Earth at several kilometres every second." }, // video 3.5s
+  { start: 0.105, end: 0.164, phase: "Scanning", title: "Scanning the orbit", desc: "The carrier spacecraft searches the space around it for debris that is close enough to collect." }, // video 14.0s
+  { start: 0.164, end: 0.201, phase: "Detected", title: "Debris detected", desc: "A fragment about 0.30 m across is found 240 m away. It becomes the target." }, // video 20.0s
+  { start: 0.201, end: 0.24, phase: "Clearance", title: "Ground clearance", desc: "Nothing is released yet. The carrier asks the ground team for permission first." }, // video 23.7s
+  { start: 0.24, end: 0.311, phase: "Deploy", title: "Pod deployment", desc: "Permission is granted. One pod leaves its docking bay and fires its engine to move away." }, // video 27.6s
+  { start: 0.311, end: 0.463, phase: "Approach", title: "Intercept approach", desc: "The pod closes in on a tumbling piece of gold thermal foil, lining its open mouth up with it." }, // video 34.7s
+  { start: 0.463, end: 0.563, phase: "Capture", title: "Capture", desc: "The doors open, the foil drifts into a chamber lined with soft bristles, and the doors close behind it." }, // video 50.0s
+  { start: 0.563, end: 0.66, phase: "Return", title: "Return to carrier", desc: "With the debris inside, small thrusters turn the pod around and the main engine takes it back." }, // video 60.0s
+  { start: 0.66, end: 0.78, phase: "Docking", title: "Docking", desc: "The pod slows for its final approach, latches into its bay, and the debris is stored." }, // video 69.7s
+  { start: 0.78, end: 0.85, phase: "Field", title: "A debris field", desc: "Some places hold many fragments close together. One pod at a time would be too slow." }, // video 81.8s
+  { start: 0.85, end: 0.941, phase: "Swarm", title: "Swarm deployment", desc: "Several pods leave at once, each heading for a different fragment." }, // video 88.8s
+  { start: 0.941, end: 1.01, phase: "End", title: "Project K.I.D.N.A.P", desc: "End of the sequence. Scroll back up to replay any part of it." }, // video 98.0s
 ];
 
 (() => {

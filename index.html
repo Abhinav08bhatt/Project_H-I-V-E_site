@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PROJECT K.I.D.N.A.P | Orbital debris capture study</title>
+  <title>PROJECT K.I.D.N.A.P | Research proposal on orbital debris capture</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
   <!-- VIEW 1: the report -->
   <div id="mainScreen" class="report">
     <header class="masthead">
-      <span>Concept study KDN-01</span>
+      <span>Research proposal</span>
       <span class="masthead-end">
         <a href="https://github.com/Abhinav08bhatt" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
         <button type="button" class="text-btn theme-btn">Dark mode</button>
@@ -24,63 +24,128 @@
     <div class="title-block">
       <h1>PROJECT K.I.D.N.A.P</h1>
       <p class="expansion">Kinetic In-orbit Debris Neutralization Autonomous Pods</p>
+      <p class="status">Master's research proposal. The ROS 2 software is not written yet, and the video shows the idea, not test results.</p>
     </div>
 
     <figure class="report-figure">
-      <img src="assets/poster.jpg" width="1920" height="814" alt="Earth's limb seen from low orbit" />
-      <figcaption><b>Figure 1.</b> The operating environment: low Earth orbit, approximately 400 km altitude.</figcaption>
+      <img src="assets/poster.jpg" width="1920" height="814" alt="Earth's horizon seen from low orbit" />
+      <figcaption><b>Figure 1.</b> Where the system would work: low Earth orbit, about 400 km up.</figcaption>
     </figure>
 
     <div class="abstract">
       <div>
-        <h2>Abstract</h2>
-        <p>An autonomous effort to reclaim clean space. A central carrier releases small recovery pods that match a debris fragment's tumble, enclose it with a soft iris, and bring it home. This study presents the concept as a 100-second rendered sequence that you control by scrolling.</p>
+        <h2>Summary</h2>
+        <!-- UPDATE AFTER ROS 2: add one or two sentences on what you found -->
+        <p>Old satellites and rockets have left debris around Earth that can damage working spacecraft. This project proposes a carrier spacecraft that holds small robotic pods. A pod flies out to one piece of debris, takes it into a soft-lined chamber, and brings it back. The research will test, in a ROS 2 simulation, whether a pod can do the final approach and capture on its own.</p>
       </div>
       <div class="launch">
         <button type="button" id="enterProcessBtn" class="launch-btn" disabled>
           <span class="launch-fill" id="enterBtnFill" aria-hidden="true"></span>
-          <span class="launch-text">Open sequence viewer</span>
+          <span class="launch-text">Watch the concept</span>
           <span class="launch-meta" id="enterBtnMeta">0%</span>
         </button>
-        <p>The button unlocks when the footage has loaded.</p>
+        <p>A 100-second animation that you control by scrolling.</p>
       </div>
     </div>
 
     <main class="body">
       <section>
-        <h2><span>1</span> Problem statement</h2>
-        <p>Hundreds of thousands of untracked metallic fragments, spent upper stages, and shed thermal foils circle Earth in low Earth orbit at roughly 7.7 km/s. Even a sub-meter fragment carries enough kinetic energy to cripple an active satellite and trigger a cascading Kessler debris field.</p>
-        <table class="data-table">
-          <caption><b>Table 1.</b> Nominal mission parameters</caption>
+        <h2><span>1</span> The problem</h2>
+        <p>The European Space Agency (ESA) estimates there are about 1.5 million pieces of debris between 1 and 10 cm across, and many more that are smaller [1]. They move so fast that even a 1 cm piece can badly damage a satellite. Collisions create more pieces, which can cause more collisions. This chain reaction is called the Kessler syndrome [2].</p>
+        <p>Removal has started to be tested. RemoveDEBRIS tried a net and a harpoon in orbit, and ADRAS-J flew close to an old rocket stage to inspect it. ESA's ClearSpace-1, planned for 2030, will go after one large object [3].</p>
+      </section>
+
+      <section>
+        <h2><span>2</span> The proposed system</h2>
+        <p>This project looks at smaller pieces, around 0.30 m across. Instead of one large spacecraft chasing one object, a carrier holds several pods and reuses them.</p>
+        <dl>
+          <div><dt>Carrier</dt><dd>A many-sided spacecraft with docking bays. It searches for debris, asks the ground for permission, releases pods and stores what they bring back.</dd></div>
+          <div><dt>Pod</dt><dd>A small cylinder with a main engine, small steering thrusters and doors. It does the close approach and the capture.</dd></div>
+          <div><dt>Capture chamber</dt><dd>The inside of the pod is lined with soft bristles. They are meant to slow and hold the debris without breaking it. This still has to be tested.</dd></div>
+        </dl>
+        <p>A net or harpoon can be hard to use twice, and a harpoon may break a fragile target. A closing chamber could be reused. Related ideas include a brush-tipped robot arm studied at JAXA to slow spinning debris [4], grippers that stick like a gecko's foot [5], and an inflatable capture bag [6].</p>
+      </section>
+
+      <section>
+        <h2><span>3</span> Research questions</h2>
+        <ol class="questions">
+          <li>Can a pod use its own sensors to work out where a tumbling fragment is and how it is spinning?</li>
+          <li>How should the pod approach, so that the fragment goes in without a hard hit and without being pushed away by the thrusters?</li>
+          <li>How often does capture succeed as the fragment's spin, shape and starting position change?</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2><span>4</span> Method</h2>
+        <p>The work will be done in simulation using ROS 2, a common toolkit for writing robot software, with Gazebo for the 3D world and sensors. Gazebo does not model orbital motion by itself, so a separate program will apply the Clohessy-Wiltshire equations, which describe how one object moves relative to another nearby in orbit [7].</p>
+        <!-- UPDATE AFTER ROS 2: change "Planned" to "Built" and rename the parts to match your nodes -->
+        <table class="data-table words">
+          <caption><b>Table 1.</b> Software parts (ROS 2 nodes)</caption>
+          <thead><tr><th scope="col">Part</th><th scope="col">Job</th><th scope="col">Status</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Orbital altitude</th><td>408 km</td></tr>
-            <tr><th scope="row">Orbital speed</th><td>7.67 km/s</td></tr>
-            <tr><th scope="row">Target size</th><td>0.30 m and larger</td></tr>
+            <tr><th scope="row">Orbit simulator</th><td>Moves the pod and debris as they would move in orbit</td><td>Planned</td></tr>
+            <tr><th scope="row">Detector</th><td>Finds the debris in camera and LiDAR (laser ranging) data</td><td>Planned</td></tr>
+            <tr><th scope="row">Estimator</th><td>Tracks its position, speed and spin</td><td>Planned</td></tr>
+            <tr><th scope="row">Guidance and control</th><td>Plans the path and fires the thrusters</td><td>Planned</td></tr>
+            <tr><th scope="row">Capture manager</th><td>Opens and closes the doors at the right time</td><td>Planned</td></tr>
+            <tr><th scope="row">Mission supervisor</th><td>Runs each step, waits for ground permission and aborts if unsafe</td><td>Planned</td></tr>
+          </tbody>
+        </table>
+        <p>The work goes in four steps: build the orbit simulation, add the approach using perfect position data, replace that with sensor data, then add capture and run many repeated trials.</p>
+      </section>
+
+      <section>
+        <h2><span>5</span> Results</h2>
+        <!-- UPDATE AFTER ROS 2: fill in the last column -->
+        <p>There are no results yet. Each trial will be scored on the measures below.</p>
+        <table class="data-table words">
+          <caption><b>Table 2.</b> How success will be measured</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Question it answers</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Capture success rate</th><td>How often does the debris end up shut inside?</td><td>Not yet measured</td></tr>
+            <tr><th scope="row">Contact speed</th><td>How hard does the debris touch the pod?</td><td>Not yet measured</td></tr>
+            <tr><th scope="row">Alignment error</th><td>How far off centre is the pod at capture?</td><td>Not yet measured</td></tr>
+            <tr><th scope="row">Fuel used</th><td>What does one capture and return cost?</td><td>Not yet measured</td></tr>
+            <tr><th scope="row">Mission time</th><td>How long from detection to docking?</td><td>Not yet measured</td></tr>
           </tbody>
         </table>
       </section>
 
       <section>
-        <h2><span>2</span> System architecture</h2>
-        <p>A central octagonal carrier holds autonomous recovery pods in radial docking cradles. Nets and harpoons risk shattering brittle targets, so each pod uses a compliant radial soft-iris aperture that absorbs spin and encloses the debris without secondary fragmentation.</p>
-        <dl>
-          <div><dt>Guidance: vision and LiDAR intercept</dt><dd>Closed-loop cold-gas RCS thrusters match the fragment's tumble axis before the shroud closes.</dd></div>
-          <div><dt>Containment: radial soft-iris capture</dt><dd>A flexible bristle iris folds inward around irregular shapes without impact shock.</dd></div>
-          <div><dt>Recovery: swarm and mothership return</dt><dd>Pods burn back to open docking bays, or fan out together to sweep dense debris clusters.</dd></div>
-        </dl>
+        <h2><span>6</span> Limits of this study</h2>
+        <ul>
+          <li>It covers the last few hundred metres. Launch, travel between orbits and final disposal of the debris are left out.</li>
+          <li>Thin foil bends. The first simulations will treat it as a stiff object.</li>
+          <li>Swarm capture, shown at the end of the animation, is a future extension. The first aim is one pod and one fragment.</li>
+          <li>The swarm idea only works for fragments on very similar orbits, since changing orbit costs a lot of fuel.</li>
+          <li>No physical hardware will be built.</li>
+        </ul>
       </section>
 
       <section>
-        <h2><span>3</span> Sequence of operations</h2>
-        <p>Select a phase to open the viewer at that point.</p>
+        <h2><span>7</span> The animation, step by step</h2>
+        <p>Select a step to open the animation at that point.</p>
         <table class="data-table phase-table">
-          <caption><b>Table 2.</b> Mission phases and start times</caption>
-          <thead><tr><th scope="col">No.</th><th scope="col">Phase</th><th scope="col">Starts</th></tr></thead>
+          <caption><b>Table 3.</b> Steps and start times</caption>
+          <thead><tr><th scope="col">No.</th><th scope="col">Step</th><th scope="col">Starts</th></tr></thead>
           <tbody id="phaseRows"></tbody>
         </table>
       </section>
 
-      <footer class="colophon">Independent concept study, rendered in Blender. Not affiliated with NASA or JAXA.</footer>
+      <section class="refs">
+        <h2>References</h2>
+        <ol>
+          <li>ESA Space Debris Office. <a href="https://sdup.esoc.esa.int/discosweb/statistics/">Space environment statistics</a> (2026 figures).</li>
+          <li>Kessler, D. J. and Cour-Palais, B. G. (1978). Collision frequency of artificial satellites: the creation of a debris belt. <i>Journal of Geophysical Research</i>, 83.</li>
+          <li>KeepTrack. <a href="https://keeptrack.space/deep-dive/active-debris-removal-scorecard">Active debris removal missions in 2026</a>.</li>
+          <li>Nishida, S. and Kawamoto, S. (2009). <a href="https://iafastro.directory/iac/archive/browse/IAC-09/A6/4/3309/">Strategy for capturing a tumbling space debris</a>. IAC-09.</li>
+          <li>Branz, F. et al. (2013). <a href="https://conference.sdo.esoc.esa.int/proceedings/sdc6/paper/31/SDC6-paper31.pdf">Soft-docking system for capture of irregularly shaped, uncontrolled space objects</a>.</li>
+          <li>ISS National Laboratory (2025). <a href="https://issnationallab.org/?p=50324">TransAstra Capture Bag test</a>.</li>
+          <li>Clohessy, W. H. and Wiltshire, R. S. (1960). Terminal guidance system for satellite rendezvous. <i>Journal of the Aerospace Sciences</i>, 27(9).</li>
+        </ol>
+      </section>
+
+      <footer class="colophon">Independent student proposal, animated in Blender. Not affiliated with ESA, NASA or JAXA.</footer>
     </main>
   </div>
 
@@ -90,8 +155,8 @@
 
     <div class="viewer" id="viewer">
       <header class="masthead">
-        <button type="button" id="backToDocsBtn" class="text-btn">Back to report</button>
-        <span class="viewer-name">PROJECT K.I.D.N.A.P sequence viewer</span>
+        <button type="button" id="backToDocsBtn" class="text-btn">Back to proposal</button>
+        <span class="viewer-name">PROJECT K.I.D.N.A.P animation</span>
         <span class="masthead-end">
           <span id="streamStatus" role="status" hidden>Buffering</span>
           <button type="button" id="sidewaysBtn" class="text-btn" aria-pressed="false">Sideways view</button>
@@ -121,30 +186,30 @@
             <tbody>
               <tr><th scope="row">Elapsed</th><td id="timeReadout">00:00.0</td></tr>
               <tr><th scope="row">Frame</th><td id="frameReadout">0</td></tr>
-              <tr><th scope="row">Phase</th><td id="phaseReadout">0 of 10</td></tr>
+              <tr><th scope="row">Phase</th><td id="phaseReadout">0 of 11</td></tr>
               <tr><th scope="row">Complete</th><td id="pctReadout">0%</td></tr>
             </tbody>
           </table>
 
           <table class="data-table nominal">
-            <caption>Nominal values</caption>
+            <caption>Scenario</caption>
             <tbody>
-              <tr><th scope="row">Altitude</th><td>408 km</td></tr>
-              <tr><th scope="row">Orbital speed</th><td>7.67 km/s</td></tr>
-              <tr><th scope="row">Target size</th><td>≥ 0.30 m</td></tr>
+              <tr><th scope="row">Altitude</th><td>≈ 400 km</td></tr>
+              <tr><th scope="row">Target size</th><td>0.30 m</td></tr>
+              <tr><th scope="row">Found at</th><td>240 m</td></tr>
             </tbody>
           </table>
         </div>
 
         <nav class="stepper" aria-label="Phase navigation">
           <button type="button" id="prevBtn">Previous phase</button>
-          <span id="scrollHint">Scroll to run the sequence</span>
+          <span id="scrollHint">Scroll to run the animation</span>
           <button type="button" id="nextBtn">Next phase</button>
         </nav>
       </div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

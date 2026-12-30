@@ -195,3 +195,19 @@ dt { font-weight: 600; margin-bottom: 4px; }
 @media (orientation: landscape) {
   .viewer:not(.sideways) #sidewaysBtn { display: none; }
 }
+
+/* ---------- Proposal text ---------- */
+.status { margin-top: 14px; max-width: 70ch; font-size: 0.95rem; color: var(--mark); }
+.body p + p, .body dl + p, .body table + p { margin-top: 14px; }
+.body li { font-family: var(--serif); font-size: 1.06rem; line-height: 1.6; max-width: 66ch; margin-bottom: 8px; }
+.body ol, .body ul { padding-left: 1.4rem; margin: 0; }
+.refs li { font-size: 0.92rem; overflow-wrap: anywhere; }
+.data-table.words thead th { border: 0; font-size: 0.85rem; text-align: left; }
+.data-table.words th, .data-table.words td { text-align: left; padding-right: 14px; vertical-align: top; }
+.data-table.words th:last-child, .data-table.words td:last-child { padding-right: 0; }
+.data-table.words td:last-child { font-weight: 400; color: var(--soft); }
+@media (max-width: 560px) { .data-table.words { font-size: 0.85rem; } }
+
+@media (max-width: 760px) {
+  .scale span:nth-child(even) { display: none; }
+}
