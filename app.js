@@ -1,5 +1,5 @@
 /* ============================================================================
-   PROJECT K.I.D.N.A.P: report view, sequence viewer and scroll-scrub engine
+   PROJECT H.I.V.E: report view, sequence viewer and scroll-scrub engine
    ============================================================================ */
 const CONFIG = {
   desktopVideoUrl: "assets/bg_scrub.mp4",
@@ -27,7 +27,7 @@ const MISSION_BEATS = [
   { start: 0.66, end: 0.78, phase: "Docking", title: "Docking", desc: "The pod slows for its final approach, latches into its bay, and the debris is stored." }, // video 69.7s
   { start: 0.78, end: 0.85, phase: "Field", title: "A debris field", desc: "Some places hold many fragments close together. One pod at a time would be too slow." }, // video 81.8s
   { start: 0.85, end: 0.941, phase: "Swarm", title: "Swarm deployment", desc: "Several pods leave at once, each heading for a different fragment." }, // video 88.8s
-  { start: 0.941, end: 1.01, phase: "End", title: "Project K.I.D.N.A.P", desc: "End of the sequence. Scroll back up to replay any part of it." }, // video 98.0s
+  { start: 0.941, end: 1.01, phase: "End", title: "Project H.I.V.E", desc: "End of the sequence. Scroll back up to replay any part of it." }, // video 98.0s
 ];
 
 (() => {
@@ -482,10 +482,10 @@ const MISSION_BEATS = [
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     themeButtons.forEach((b) => (b.textContent = theme === "dark" ? "Light mode" : "Dark mode"));
-    try { localStorage.setItem("kdn-theme", theme); } catch (_) {}
+    try { localStorage.setItem("hive-theme", theme); } catch (_) {}
   }
   let savedTheme = "light";
-  try { savedTheme = localStorage.getItem("kdn-theme") || "light"; } catch (_) {}
+  try { savedTheme = localStorage.getItem("hive-theme") || "light"; } catch (_) {}
   setTheme(savedTheme);
   themeButtons.forEach((b) =>
     b.addEventListener("click", () =>
