@@ -211,3 +211,21 @@ dt { font-weight: 600; margin-bottom: 4px; }
 @media (max-width: 760px) {
   .scale span:nth-child(even) { display: none; }
 }
+
+/* Desktop report: text runs the full width of the page and its dividers */
+@media (min-width: 761px) {
+  .body { max-width: none; }
+  .status, .abstract p, .body p, .body li, dd { max-width: none; }
+}
+
+/* Upright phones: the two viewer tables sit one above the other */
+@media (max-width: 760px) {
+  .viewer:not(.compact) .readout { grid-template-columns: 1fr; gap: 12px; }
+  .viewer:not(.compact) .caption { min-height: 7rem; }
+  .viewer:not(.compact) .readout .data-table th,
+  .viewer:not(.compact) .readout .data-table td { padding: 2px 0; }
+}
+/* Not tall enough for both tables: keep only the sequence clock */
+@media (max-width: 760px) and (max-height: 740px) {
+  .viewer:not(.compact) .readout .nominal { display: none; }
+}
